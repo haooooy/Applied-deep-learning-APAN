@@ -14,8 +14,10 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-from .data import SR, load_dataset
+from .data import ROOT, SR, load_dataset
 from .utils import save_result
+
+FEAT_CACHE = ROOT / "data" / "mfcc_feats.npy"
 
 
 def clip_features(wave: np.ndarray) -> np.ndarray:
@@ -34,14 +36,22 @@ def clip_features(wave: np.ndarray) -> np.ndarray:
     return np.concatenate([np.r_[f.mean(1), f.std(1)] for f in feats])
 
 
+def mfcc_features(waves: np.ndarray) -> np.ndarray:
+    if FEAT_CACHE.exists():
+        return np.load(FEAT_CACHE)
+    print("Extracting MFCC features...")
+    X = np.stack(Parallel(n_jobs=-1)(delayed(clip_features)(w) for w in waves))
+    np.save(FEAT_CACHE, X)
+    return X
+
+
 def main() -> None:
     data = load_dataset()
     waves = data["waves"].float().numpy()
     y = data["labels"].numpy()
     folds = data["folds"].numpy()
 
-    print("Extracting MFCC features...")
-    X = np.stack(Parallel(n_jobs=-1)(delayed(clip_features)(w) for w in waves))
+    X = mfcc_features(waves)
     print("Feature matrix:", X.shape)
 
     models = {

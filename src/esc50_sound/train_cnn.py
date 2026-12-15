@@ -58,6 +58,10 @@ def evaluate(model, waves, labels, idx, bs=64):
 def train_fold(data, waves, labels, fold, args, dev):
     seed_everything(args.seed + fold)
     tr, te = split(data, test_fold=fold)
+    if args.k_per_class:  # few-shot: keep k random training clips per class
+        rng = np.random.default_rng(args.seed + fold)
+        y = data["labels"].numpy()[tr]
+        tr = np.concatenate([rng.choice(tr[y == c], args.k_per_class, replace=False) for c in range(50)])
     tr_t, te_t = torch.as_tensor(tr, device=dev), torch.as_tensor(te, device=dev)
     model = AudioCNN(channels=tuple(args.channels), n_mels=args.n_mels,
                      spec_augment=args.specaug, dropout=args.dropout).to(dev)
@@ -113,6 +117,7 @@ def main():
     p.add_argument("--label_smoothing", type=float, default=0.0)
     p.add_argument("--eval_every", type=int, default=5)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--k_per_class", type=int, default=0, help="few-shot: train on k clips per class")
     p.add_argument("--export", action="store_true", help="copy the last fold's model to models/")
     args = p.parse_args()
 
