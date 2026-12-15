@@ -65,6 +65,17 @@ def run_linear(data, feats, dev, args):
         fold_acc[f] = float((p == y[te]).mean())
         preds.update({int(i): [int(y[i]), int(pi)] for i, pi in zip(te, p)})
         print(f"fold {f}: {fold_acc[f]:.3f}")
+        if args.export and f == args.folds[-1]:
+            # Fold the scaler into one torch Linear layer (768 -> 50) for the demo:
+            # W((x - mu) / s) + b  ==  (W / s) x + (b - W mu / s)
+            sc, lr = clf[0], clf[1]
+            W = lr.coef_ / sc.scale_
+            b = lr.intercept_ - W @ sc.mean_
+            MODELS.mkdir(exist_ok=True)
+            torch.save({"weight": torch.tensor(W, dtype=torch.float32), "bias": torch.tensor(b, dtype=torch.float32),
+                        "fold": f, "test_acc": fold_acc[f], "classes": data["classes"]},
+                       MODELS / "ast_linear_head.pt")
+            print("exported", MODELS / "ast_linear_head.pt")
     save_result("ast_linear", {"mode": "frozen AST + logistic regression", "C": args.C}, fold_acc, preds)
 
 

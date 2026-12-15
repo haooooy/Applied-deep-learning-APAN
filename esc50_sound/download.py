@@ -12,7 +12,7 @@ from pathlib import Path
 from tqdm import tqdm
 
 URL = "https://github.com/karoldvl/ESC-50/archive/master.zip"
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 ESC_DIR = DATA_DIR / "ESC-50-master"
 
 

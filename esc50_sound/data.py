@@ -14,7 +14,7 @@ import torch
 import torchaudio.functional as AF
 from tqdm import tqdm
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 ESC_DIR = ROOT / "data" / "ESC-50-master"
 CACHE = ROOT / "data" / "esc50_16k.pt"
 SR = 16_000

@@ -6,3 +6,4 @@ cnn_noaug: 1.19M params on mps; {'name': 'cnn_noaug', 'folds': [1, 2, 3, 4, 5], 
   fold 1 ep  25 loss 0.283 test acc 0.723 (18s/ep)
   fold 1 ep  30 loss 0.206 test acc 0.728 (274s/ep)
   fold 1 ep  35 loss 0.105 test acc 0.788 (18s/ep)
+  fold 1 ep  40 loss 0.060 test acc 0.837 (19s/ep)
