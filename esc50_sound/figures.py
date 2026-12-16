@@ -27,6 +27,7 @@ LABELS = {
     "wav2vec2_linear": ("wav2vec 2.0 frozen + linear", "w2v"),
     "cnn_noaug": ("CNN from scratch", "cnn"),
     "cnn_aug": ("CNN from scratch + augmentation", "cnn"),
+    "cnn_aug_e150": ("CNN + augmentation, 150 epochs", "cnn"),
     "ast_linear": ("AST frozen + linear", "ast"),
     "ast_finetune": ("AST fine-tuned", "ast"),
 }
@@ -101,7 +102,8 @@ def fewshot():
 
 
 def learning_curves():
-    runs = [(n, LABELS[n][0], ls) for n, ls in [("cnn_noaug", "--"), ("cnn_aug", "-")] if load(n)]
+    runs = [(n, LABELS[n][0], ls) for n, ls in [("cnn_noaug", "--"), ("cnn_aug", "-"), ("cnn_aug_e150", ":")]
+            if load(n)]
     if not runs:
         return
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))

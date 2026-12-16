@@ -219,6 +219,7 @@ NICE = {
     "baseline_mfcc_rf": "MFCC + random forest",
     "cnn_noaug": "CNN from scratch, no augmentation",
     "cnn_aug": "CNN from scratch + SpecAugment/mixup/shift",
+    "cnn_aug_e150": "CNN from scratch + augmentation, 150 epochs",
     "wav2vec2_linear": "wav2vec 2.0 (speech, self-supervised) frozen + linear",
     "ast_linear": "AST (AudioSet) frozen + linear",
     "ast_finetune": "AST (AudioSet) fine-tuned",
