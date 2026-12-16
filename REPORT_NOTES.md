@@ -1,0 +1,80 @@
+# Report notes: outline and facts (not the report)
+
+The assignment says the report must not be written entirely by AI. This file is a skeleton
+and a factual log to write from. The prose, interpretation and opinions should be yours.
+
+## Suggested structure (~4 pages)
+
+1. **Question and motivation** (½ page)
+   - Why environmental sound: hearing aids, smart-home alerts, wildlife monitoring, accessibility.
+   - Why it can't be modeled well with classical statistics: 80,000 samples per clip,
+     events at arbitrary times, overlapping frequencies. Evidence: MFCC baselines only reach 49-53%.
+   - The questions: from scratch vs. pretrained; does the pretraining source matter; how many labels are needed.
+
+2. **Data** (⅓ page)
+   - ESC-50: 2,000 clips × 5 s, 50 classes × 40, 5 folds; resampled 44.1 → 16 kHz.
+   - Folds keep clips from the same source recording together, so we use them rather than a random split.
+
+3. **Methods** (1 page)
+   - Baseline features: 40 MFCC + delta + 5 spectral descriptors, mean/std → 170-d.
+   - CNN: log-mel (64 bands, 25 ms / 10 ms) → 4 VGG blocks (32-64-128-256) → freq-mean,
+     time max+mean → dropout → linear. 1.19M params. AdamW, OneCycle LR 2e-3, 60 epochs, batch 32.
+   - Augmentation: random gain ±6 dB, circular time shift, mixup (Beta 0.4), SpecAugment (2 freq masks ≤24, 2 time masks ≤80).
+   - AST: ViT-B (86M) pretrained on ImageNet then AudioSet; positional embeddings center-cropped from
+     1024 to 512 frames; pooled [CLS]+[DIST] → head.
+     (a) frozen + logistic regression; (b) full fine-tune, lr 2e-5 backbone / 1e-3 head, 6 epochs, SpecAugment.
+   - wav2vec 2.0 base: self-supervised on 960 h of LibriSpeech, no labels; mean-pooled hidden states averaged over layers.
+   - Protocol: 5-fold CV, final-epoch accuracy, no tuning on the test fold.
+
+4. **Results** (1 page): `figures/model_comparison.png`, `figures/fewshot.png`, `figures/learning_curves.png`,
+   `figures/per_class.png`, `figures/confusions.png`. Numbers: see README table / `results/*.json`.
+   Points worth discussing (your interpretation):
+   - gap between the CNN without and with augmentation (regularization on 1,600 clips)
+   - AST linear probe at 1 clip/class (79.7%) vs. CNN trained on all 32
+   - wav2vec2 (66%): pretraining helps even from speech, but domain/label match matters far more
+   - which classes stay hard and which pairs get confused (look at confusions.png)
+   - what fine-tuning adds on top of the frozen probe, at what cost (minutes vs. hours)
+
+5. **Demo** (⅓ page): Gradio app, sliding-window timeline, Grad-CAM. Screenshot it.
+
+6. **Using coding agents** (½ page, required): see the log below; add your own impressions.
+
+7. **Limitations / next steps**: AudioSet label overlap; small dataset (fold variance ±1-4%);
+   single seed for the CNN; no real-world noisy test; could try BEATs / CLAP zero-shot, distilling AST into the small CNN.
+
+## Experiment log (facts)
+
+| Date | What | Result |
+|---|---|---|
+| Dec 14 | MFCC + LR / SVM / RF | 49.1 / 50.5 / 53.2 % |
+| Dec 14 | AST frozen + LR | 95.3 ± 1.3 % |
+| Dec 14 | Few-shot linear probes (k = 1…32, 5 folds × 3 subsets) | AST 79.7 % at k=1; MFCC 15.3 %; wav2vec2 20.3 % |
+| Dec 14 | wav2vec2 frozen + LR | 66.1 ± 2.4 % |
+| Dec 15 | CNN no-aug, fold 1 | 84.2 % |
+| | CNN no-aug 5-fold | _fill in_ |
+| | CNN + aug 5-fold | _fill in_ |
+| | CNN + aug, k = 4 / 8 / 16 (fold 1) | _fill in_ |
+| | AST fine-tuned 5-fold | _fill in_ |
+
+## Coding-agent log (facts to react to)
+
+Tool: Claude Code (Claude Opus 5.5) in the Claude desktop app.
+
+- Planning: the agent proposed three project ideas (LLM-labelled text, audio, images); I picked audio.
+- Scaffolding: set up uv, git, and the data download/cache in a few minutes; commits were made per step (see `git log`).
+- It chose the experiment design (5-fold CV, no early stopping on test, baselines, wav2vec2 control, few-shot curve).
+  The wav2vec2 control and the few-shot curve were added *after* the first AST result (95%) came out too good to be the whole story.
+- Bugs and problems hit along the way:
+  - **Hidden `.pth` file**: macOS marked the venv's editable-install `.pth` as hidden and Python 3.12 skips hidden
+    `.pth` files, so `import esc50_sound` suddenly failed. The agent diagnosed it with `ls -lO` and restructured the
+    repo (package at root, `package = false`) so it can't recur on a fresh checkout.
+  - **GPU/memory contention**: running AST/wav2vec2 embedding while the CNN trained pushed the Mac (17 GB unified memory)
+    into ~7 GB of swap; CNN epochs went from 12 s to 274 s (and 1,075 s). Lesson: one GPU job at a time; queue scripts.
+  - **Laptop sleep**: an overnight run stalled for ~18 h because the Mac slept.
+  - **Wrong model size guess**: the first CNN (4.7M params, 128 mels) took 76 s/epoch; benchmarking first led to a 4× smaller config.
+  - Small bugs: a color-key mix-up in the plotting code; JSON turning int fold keys into strings.
+- AST adaptation detail the agent handled: cropping AST's positional embeddings from 10.24 s to 5.12 s, then checking the
+  cropped model still predicted "Dog/Bark" on a dog clip with the original AudioSet head.
+- Things to review yourself (so you understand the code): `train_cnn.py` augment_batch (mixup with soft targets),
+  `ast_model.load_backbone` (positional-embedding crop), `app.grad_cam`.
+- _Your impressions: what worked, what you had to correct, how much you trusted it, comparison with other models/tools if any._
