@@ -21,3 +21,5 @@ fold 1: test acc 0.842
   fold 2 ep  35 loss 0.105 test acc 0.805 (3638s/ep)
   fold 2 ep  40 loss 0.048 test acc 0.803 (12s/ep)
   fold 2 ep  45 loss 0.027 test acc 0.820 (12s/ep)
+  fold 2 ep  50 loss 0.029 test acc 0.827 (12s/ep)
+  fold 2 ep  55 loss 0.026 test acc 0.812 (13s/ep)
