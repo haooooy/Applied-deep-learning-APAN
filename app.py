@@ -138,12 +138,23 @@ LOGMEL = LogMel(n_mels=64)
 
 def plot_spectrogram(wave: torch.Tensor, cam: np.ndarray | None, title: str):
     spec = LOGMEL(wave[None])[0, 0].numpy()
-    fig, ax = plt.subplots(figsize=(9, 3.2))
     extent = [0, wave.numel() / SR, 0, spec.shape[0]]
-    ax.imshow(spec, origin="lower", aspect="auto", cmap="magma", extent=extent)
-    if cam is not None:
-        ax.imshow(cam, origin="lower", aspect="auto", cmap="viridis", alpha=0.45, extent=extent)
-    ax.set(xlabel="time (s)", ylabel="mel band", title=title)
+    if cam is None:
+        fig, ax = plt.subplots(figsize=(9, 3.2))
+        ax.imshow(spec, origin="lower", aspect="auto", cmap="magma", extent=extent)
+        ax.set(xlabel="time (s)", ylabel="mel band", title=title)
+        fig.tight_layout()
+        return fig
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(9, 5.6), sharex=True)
+    a1.imshow(spec, origin="lower", aspect="auto", cmap="magma", extent=extent)
+    a1.set(ylabel="mel band", title=title.split("  |  ")[0])
+    # Grad-CAM: grayscale spectrogram with one orange hue whose opacity = importance
+    a2.imshow(spec, origin="lower", aspect="auto", cmap="gray", extent=extent)
+    rgba = np.zeros((*cam.shape, 4))
+    rgba[..., :3] = matplotlib.colors.to_rgb("#f47230")
+    rgba[..., 3] = 0.85 * cam
+    a2.imshow(rgba, origin="lower", aspect="auto", extent=extent)
+    a2.set(xlabel="time (s)", ylabel="mel band", title=title.split("  |  ")[1] + " (orange = most important)")
     fig.tight_layout()
     return fig
 
