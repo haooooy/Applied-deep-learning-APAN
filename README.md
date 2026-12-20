@@ -50,7 +50,7 @@ More figures in [`figures/`](figures/); raw per-fold numbers and test prediction
 Requires [uv](https://docs.astral.sh/uv/) (`pip install uv` or `curl -LsSf https://astral.sh/uv/install.sh | sh`).
 
 ```bash
-git clone https://github.com/haooooy/Final-project-Applied-Deep-Learning.git && cd Final-project-Applied-Deep-Learning
+git clone https://github.com/haooooy/Applied-deep-learning-APAN.git && cd Applied-deep-learning-APAN
 uv sync                       # creates .venv with Python 3.12 + PyTorch etc.
 uv run python app.py          # demo at http://127.0.0.1:7860
 ```
