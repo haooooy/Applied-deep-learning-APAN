@@ -1,0 +1,15 @@
+cnn_aug_k4: 1.19M params on mps; {'name': 'cnn_aug_k4', 'folds': [1], 'epochs': 480, 'bs': 32, 'lr': 0.002, 'wd': 0.01, 'dropout': 0.3, 'channels': [32, 64, 128, 256], 'n_mels': 64, 'specaug': True, 'mixup': 0.4, 'roll': True, 'gain': True, 'label_smoothing': 0.0, 'eval_every': 40, 'seed': 0, 'k_per_class': 4, 'export': False}
+  fold 1 ep  40 loss 3.023 test acc 0.203 (3s/ep)
+  fold 1 ep  80 loss 2.285 test acc 0.340 (3s/ep)
+  fold 1 ep 120 loss 2.010 test acc 0.417 (3s/ep)
+  fold 1 ep 160 loss 1.768 test acc 0.435 (3s/ep)
+  fold 1 ep 200 loss 1.629 test acc 0.502 (3s/ep)
+  fold 1 ep 240 loss 1.481 test acc 0.522 (3s/ep)
+  fold 1 ep 280 loss 1.362 test acc 0.505 (3s/ep)
+  fold 1 ep 320 loss 1.258 test acc 0.530 (3s/ep)
+  fold 1 ep 360 loss 1.113 test acc 0.567 (3s/ep)
+  fold 1 ep 400 loss 1.244 test acc 0.592 (3s/ep)
+  fold 1 ep 440 loss 1.239 test acc 0.605 (3s/ep)
+  fold 1 ep 480 loss 1.097 test acc 0.610 (3s/ep)
+fold 1: test acc 0.610
+[cnn_aug_k4] mean acc 0.610 ± 0.000  -> cnn_aug_k4.json

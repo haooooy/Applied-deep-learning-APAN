@@ -143,7 +143,7 @@ def confusion(name):
 
 def per_class():
     names = class_names()
-    best = "ast_finetune" if load("ast_finetune") else "ast_linear"
+    best = "ast_linear"   # complete 5-fold predictions (fine-tune folds 1-2 kept only accuracy)
     cnn = "cnn_aug" if load("cnn_aug") else ("cnn_noaug" if load("cnn_noaug") else None)
     a = per_class_acc(best)
     b = per_class_acc(cnn) if cnn else None
@@ -167,8 +167,8 @@ def per_class():
 def confusions(top=12):
     names = [n.replace("_", " ") for n in class_names()]
     models = [m for m in ["cnn_aug", "cnn_noaug", "ast_finetune", "ast_linear"] if load(m)]
-    models = [m for m in models if m in ("cnn_aug", "ast_finetune")] or models[:1] + models[-1:]
-    fig, axes = plt.subplots(1, len(models), figsize=(5 * len(models), 4.2), squeeze=False)
+    models = [m for m in models if m in ("cnn_aug", "ast_linear")]
+    fig, axes = plt.subplots(1, len(models), figsize=(5.4 * len(models), 4.4), squeeze=False)
     for ax, m in zip(axes[0], models):
         cm = confusion(m)
         np.fill_diagonal(cm, 0)
@@ -179,9 +179,10 @@ def confusions(top=12):
         vals = pair[iu][idx][::-1]
         ax.barh(range(len(vals)), vals, color=C[LABELS[m][1]], height=0.6)
         ax.set_yticks(range(len(vals)), labels, fontsize=8)
-        ax.set_xlabel("mistakes (either direction), of 40 clips per class")
-        ax.set_title(f"Most-confused pairs: {LABELS[m][0]}", fontsize=10)
+        ax.set_xlabel("confusions, both directions (of 40 + 40 clips)")
+        ax.set_title(LABELS[m][0], fontsize=10)
         ax.grid(axis="y", visible=False)
+    fig.suptitle("Most-confused class pairs", x=0.01, ha="left", fontweight="bold", fontsize=11)
     fig.tight_layout()
     fig.savefig(FIG / "confusions.png")
     plt.close(fig)

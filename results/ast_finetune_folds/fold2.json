@@ -1,0 +1,1 @@
+{"acc": 0.985, "preds": null, "history": {"epoch": [1, 2, 3, 4, 5, 6], "train_loss": [1.794, 0.151, 0.065, 0.029, 0.012, 0.018], "test_acc": [0.917, 0.973, 0.975, 0.98, 0.983, 0.985]}, "note": "recovered from runs/logs/ast_finetune.log after the run stalled; per-clip predictions not saved"}

@@ -1,0 +1,68 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9534.69it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  fold 1 ep 1 loss 1.729 test acc 0.887 (478s)
+  fold 1 ep 2 loss 0.132 test acc 0.940 (503s)
+  fold 1 ep 3 loss 0.039 test acc 0.958 (587s)
+  fold 1 ep 4 loss 0.030 test acc 0.950 (548s)
+  fold 1 ep 5 loss 0.019 test acc 0.955 (547s)
+  fold 1 ep 6 loss 0.007 test acc 0.955 (616s)
+fold 1: test acc 0.955
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8536.87it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  fold 2 ep 1 loss 1.794 test acc 0.917 (572s)
+  fold 2 ep 2 loss 0.151 test acc 0.973 (1378s)
+  fold 2 ep 3 loss 0.065 test acc 0.975 (6110s)
+  fold 2 ep 4 loss 0.029 test acc 0.980 (6885s)
+  fold 2 ep 5 loss 0.012 test acc 0.983 (7806s)
+  fold 2 ep 6 loss 0.018 test acc 0.985 (37608s)
+fold 2: test acc 0.985
+Could not reach the Hub ([Errno 8] nodename nor servname provided, or not known). Using cached commit hash for 'MIT/ast-finetuned-audioset-10-10-0.4593'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5056.29it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Could not reach the Hub ([Errno 8] nodename nor servname provided, or not known). Using cached commit hash for 'MIT/ast-finetuned-audioset-10-10-0.4593'.
+  fold 3 ep 1 loss 1.726 test acc 0.905 (86438s)
+  fold 3 ep 2 loss 0.180 test acc 0.932 (105747s)
+/Users/haoyuanchi/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+fold 1: already done, skipping
+fold 2: already done, skipping
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8572.11it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/Users/haoyuanchi/Desktop/Columbia 2026/APAN5910Deeplearning/esc50-sound-classifier/.venv/lib/python3.12/site-packages/transformers/modeling_utils.py:3207: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(

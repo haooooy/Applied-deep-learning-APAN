@@ -51,10 +51,13 @@ and a factual log to write from. The prose, interpretation and opinions should b
 | Dec 14 | Few-shot linear probes (k = 1…32, 5 folds × 3 subsets) | AST 79.7 % at k=1; MFCC 15.3 %; wav2vec2 20.3 % |
 | Dec 14 | wav2vec2 frozen + LR | 66.1 ± 2.4 % |
 | Dec 15 | CNN no-aug, fold 1 | 84.2 % |
-| | CNN no-aug 5-fold | _fill in_ |
-| | CNN + aug 5-fold | _fill in_ |
-| | CNN + aug, k = 4 / 8 / 16 (fold 1) | _fill in_ |
-| | AST fine-tuned 5-fold | _fill in_ |
+| Dec 15 | CNN no-aug 5-fold (60 ep) | 83.1 ± 1.6 % (84.2 / 81.5 / 83.0 / 85.5 / 81.5) |
+| Dec 15 | CNN + aug 5-fold (60 ep) | 83.3 ± 1.3 % (83.2 / 81.7 / 83.2 / 85.8 / 82.5). Still improving at the end: train loss 1.58 vs 0.02 without aug; no-aug test acc plateaued from ep 45 |
+| Dec 16-17 | CNN + aug, k = 4 / 8 / 16 per class (fold 1, same #steps) | 61.0 / 72.0 / 80.3 % (vs 83.2 % at k = 32) |
+| Dec 16-18 | AST fine-tune folds 1-2 (6 ep) | 95.5 / 98.5 % (linear probe on same folds: 94.3 / 97.3). ~9 min/epoch |
+| Dec 18-20 | AST fine-tune stalled in fold 3 | 11 GB swap; epochs took up to 105,747 s. Killed; resumed folds 3-5 with gradient checkpointing + per-fold result files |
+| | AST fine-tune folds 3-5 | _fill in_ |
+| | CNN + aug 150 epochs, 5-fold | _fill in_ |
 
 ## Coding-agent log (facts to react to)
 
@@ -71,6 +74,10 @@ Tool: Claude Code (Claude Opus 5.5) in the Claude desktop app.
   - **GPU/memory contention**: running AST/wav2vec2 embedding while the CNN trained pushed the Mac (17 GB unified memory)
     into ~7 GB of swap; CNN epochs went from 12 s to 274 s (and 1,075 s). Lesson: one GPU job at a time; queue scripts.
   - **Laptop sleep**: an overnight run stalled for ~18 h because the Mac slept.
+  - **AST fine-tune thrashing**: on Dec 18-20 the fine-tune swapped itself to a standstill (process in
+    uninterruptible wait, 0.1 % RAM resident, 11 GB swap). The agent noticed only when I asked for a progress
+    check. Fix: gradient checkpointing (exact, since AST has no dropout), and saving each fold's result as soon as
+    it finishes so a crash doesn't lose earlier folds. Folds 1-2 were recovered from the log (accuracy only).
   - **Wrong model size guess**: the first CNN (4.7M params, 128 mels) took 76 s/epoch; benchmarking first led to a 4× smaller config.
   - Small bugs: a color-key mix-up in the plotting code; JSON turning int fold keys into strings.
 - AST adaptation detail the agent handled: cropping AST's positional embeddings from 10.24 s to 5.12 s, then checking the

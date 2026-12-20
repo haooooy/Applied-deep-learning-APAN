@@ -11,6 +11,7 @@ Examples:
 """
 
 import argparse
+import json
 import math
 import time
 
@@ -24,7 +25,7 @@ from sklearn.preprocessing import StandardScaler
 
 from .ast_model import ASTClassifier, compute_features
 from .data import ROOT, load_dataset, split
-from .utils import MODELS, device, save_result, seed_everything
+from .utils import MODELS, RESULTS, device, save_result, seed_everything
 
 FEAT_CACHE = ROOT / "data" / "ast_feats.pt"
 EMB_CACHE = ROOT / "data" / "ast_emb.pt"
@@ -82,7 +83,10 @@ def run_linear(data, feats, dev, args):
 def finetune_fold(data, feats, labels, fold, args, dev):
     seed_everything(args.seed + fold)
     tr, te = split(data, fold)
-    model = ASTClassifier().to(dev)
+    model = ASTClassifier()
+    if args.grad_ckpt:  # recompute activations in backward: same maths (dropout is 0), far less memory
+        model.backbone.gradient_checkpointing_enable()
+    model = model.to(dev)
     head_params = list(model.head.parameters())
     opt = torch.optim.AdamW([
         {"params": model.backbone.parameters(), "lr": args.lr},
@@ -134,13 +138,18 @@ def finetune_fold(data, feats, labels, fold, args, dev):
 
 
 def run_finetune(data, feats, dev, args):
+    """Each finished fold is written to results/<name>_folds/fold<k>.json straight away,
+    so an interrupted run resumes at the next fold instead of starting over."""
     labels = data["labels"].numpy()
-    fold_acc, preds, hists = {}, {}, {}
+    fold_dir = RESULTS / f"{args.name}_folds"
+    fold_dir.mkdir(parents=True, exist_ok=True)
     for f in args.folds:
+        if (fold_dir / f"fold{f}.json").exists():
+            print(f"fold {f}: already done, skipping")
+            continue
         model, acc, pr, h = finetune_fold(data, feats, labels, f, args, dev)
-        fold_acc[f], hists[f] = acc, h
-        preds.update(pr)
         print(f"fold {f}: test acc {acc:.3f}", flush=True)
+        (fold_dir / f"fold{f}.json").write_text(json.dumps({"acc": acc, "preds": pr, "history": h}))
         if args.export and f == args.folds[-1]:
             MODELS.mkdir(exist_ok=True)
             sd = {k: v.half() for k, v in model.state_dict().items()}
@@ -150,7 +159,17 @@ def run_finetune(data, feats, dev, args):
             print("exported", path)
         del model
         torch.mps.empty_cache() if dev.type == "mps" else None
-    save_result(args.name, vars(args), fold_acc, preds, hists)
+    fold_acc, preds, hists, notes = {}, {}, {}, []
+    for f in range(1, 6):
+        path = fold_dir / f"fold{f}.json"
+        if not path.exists():
+            continue
+        r = json.loads(path.read_text())
+        fold_acc[f], hists[f] = r["acc"], r["history"]
+        preds.update(r.get("preds") or {})
+        if r.get("note"):
+            notes.append(f"fold {f}: {r['note']}")
+    save_result(args.name, {**vars(args), "notes": notes}, fold_acc, preds, hists)
 
 
 def main():
@@ -169,6 +188,7 @@ def main():
     p.add_argument("--mixup", type=float, default=0.0)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--export", action="store_true")
+    p.add_argument("--no_grad_ckpt", dest="grad_ckpt", action="store_false")
     args = p.parse_args()
 
     dev = device()
