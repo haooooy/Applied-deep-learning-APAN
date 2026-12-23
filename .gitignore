@@ -7,3 +7,5 @@ runs/*/checkpoints/
 *.pt
 !models/*.pt
 .gradio/
+# fine-tuned AST is 171 MB (over GitHub's 100 MB limit); recreate with run_followups.sh
+models/ast_finetune_*.pt

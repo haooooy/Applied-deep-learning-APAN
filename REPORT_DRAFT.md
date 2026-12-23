@@ -85,7 +85,7 @@ classical-statistics one? State your questions.*
 | CNN from scratch, no augmentation | 83.1 ± 1.6 | 84.2 / 81.5 / 83.0 / 85.5 / 81.5 |
 | CNN from scratch + augmentation | 83.3 ± 1.3 | 83.2 / 81.7 / 83.2 / 85.8 / 82.5 |
 | AST frozen + linear | 95.3 ± 1.3 | 94.3 / 97.3 / 94.5 / 96.5 / 94.0 |
-| AST fine-tuned (6 epochs) | **AST_FT_MEAN** | 95.5 / 98.5 / 95.0 / 97.0 / AST_FT_F5 |
+| AST fine-tuned (6 epochs) | **95.9 ± 1.6** | 95.5 / 98.5 / 95.0 / 97.0 / 93.8 |
 
 ![Model comparison](figures/model_comparison.png)
 *Figure 1. 5-fold accuracy per model; error bars are ± 1 std across folds. Chance is 2 %.*
@@ -93,8 +93,9 @@ classical-statistics one? State your questions.*
 ✍️ *What's the headline? Which gaps surprised you?*
 - Pretraining gap: AST frozen (95.3) vs the best from-scratch CNN (83.3) is 12 points. The probe trains in
   seconds; the CNN takes ~12 min per fold.
-- Fine-tuning AST adds only about +1 point on top of the frozen probe (same folds, e.g. 94.3 → 95.5 and
-  97.3 → 98.5), at ~1 h per fold versus seconds. Was it worth it?
+- Fine-tuning AST adds only +0.6 points on average over the frozen probe. Per fold: +1.2, +1.2, +0.5, +0.5
+  and −0.3, so on fold 5 it was slightly *worse*. That's within the fold-to-fold noise, at ~1 h of training per
+  fold (on a laptop that kept stalling) versus seconds for the probe. Was it worth it?
 - wav2vec 2.0 at 66 % beats MFCC (≈ 50 %) but is far below AST. Pretraining on speech helps a little; matching
   the domain (general audio) helps far more.
 

@@ -58,7 +58,7 @@ and a factual log to write from. The prose, interpretation and opinions should b
 | Dec 18-20 | AST fine-tune stalled in fold 3 | 11 GB swap; epochs took up to 105,747 s. Killed; resumed folds 3-5 with gradient checkpointing + per-fold result files |
 | Dec 20 | AST fine-tune folds 3-4 (resumed, ~10 min/epoch) | 95.0 / 97.0 % |
 | Dec 20-22 | AST fine-tune fold 5 stalled again | first epoch took 214,246 s (~2.5 days); process stuck in uninterruptible wait with heavy swap. Killed on Dec 22 and fold 5 rerun alone (~12 min/epoch) |
-| Dec 22 | AST fine-tune fold 5 | AST_FT_F5 (5-fold mean AST_FT_MEAN) |
+| Dec 22 | AST fine-tune fold 5 | 93.8 % (5-fold mean 95.9 ± 1.6 %) |
 | | CNN + aug 150 epochs, 5-fold | dropped: no time left before the deadline after the stalls |
 
 ## Coding-agent log (facts to react to)

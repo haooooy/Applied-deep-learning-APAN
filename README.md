@@ -32,9 +32,8 @@ does each approach need?
 | wav2vec 2.0 frozen + linear | 66.1 ± 2.4 |
 | CNN from scratch, no augmentation (60 epochs) | 83.1 ± 1.6 |
 | CNN from scratch + augmentation (60 epochs) | 83.3 ± 1.3 |
-| CNN from scratch + augmentation (150 epochs) | _running_ |
 | AST frozen + linear | 95.3 ± 1.3 |
-| AST fine-tuned | _running_ (folds 1-2: 95.5, 98.5) |
+| AST fine-tuned (6 epochs) | 95.9 ± 1.6 |
 
 Few-shot (labelled clips per class → accuracy): AST + linear reaches 79.7 % with **one** clip per class;
 the CNN from scratch needs 16 clips per class for 80 % (fold 1); MFCC features reach 49 % with all 32.
