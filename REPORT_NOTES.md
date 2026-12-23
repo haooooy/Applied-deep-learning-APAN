@@ -56,8 +56,10 @@ and a factual log to write from. The prose, interpretation and opinions should b
 | Dec 16-17 | CNN + aug, k = 4 / 8 / 16 per class (fold 1, same #steps) | 61.0 / 72.0 / 80.3 % (vs 83.2 % at k = 32) |
 | Dec 16-18 | AST fine-tune folds 1-2 (6 ep) | 95.5 / 98.5 % (linear probe on same folds: 94.3 / 97.3). ~9 min/epoch |
 | Dec 18-20 | AST fine-tune stalled in fold 3 | 11 GB swap; epochs took up to 105,747 s. Killed; resumed folds 3-5 with gradient checkpointing + per-fold result files |
-| | AST fine-tune folds 3-5 | _fill in_ |
-| | CNN + aug 150 epochs, 5-fold | _fill in_ |
+| Dec 20 | AST fine-tune folds 3-4 (resumed, ~10 min/epoch) | 95.0 / 97.0 % |
+| Dec 20-22 | AST fine-tune fold 5 stalled again | first epoch took 214,246 s (~2.5 days); process stuck in uninterruptible wait with heavy swap. Killed on Dec 22 and fold 5 rerun alone (~12 min/epoch) |
+| Dec 22 | AST fine-tune fold 5 | AST_FT_F5 (5-fold mean AST_FT_MEAN) |
+| | CNN + aug 150 epochs, 5-fold | dropped: no time left before the deadline after the stalls |
 
 ## Coding-agent log (facts to react to)
 
@@ -80,6 +82,16 @@ Tool: Claude Code (Claude Opus 5.5) in the Claude desktop app.
     it finishes so a crash doesn't lose earlier folds. Folds 1-2 were recovered from the log (accuracy only).
   - **Wrong model size guess**: the first CNN (4.7M params, 128 mels) took 76 s/epoch; benchmarking first led to a 4× smaller config.
   - Small bugs: a color-key mix-up in the plotting code; JSON turning int fold keys into strings.
+- **Second stall (Dec 20-22)**: same symptom in fold 5 even with checkpointing, probably the Mac sleeping or paging
+  mid-run. Per-fold saving meant folds 1-4 were safe; only fold 5 was rerun. Not noticed until I asked again.
+- **Publishing to GitHub took several rounds**:
+  - first repo was private, so the agent couldn't see it (404);
+  - no stored git credentials, and the agent won't type passwords or tokens, so I had to push myself;
+  - I pasted a token into the chat (a mistake: it had to be revoked), and it failed anyway (403) because the
+    fine-grained token had no write access to the repo;
+  - the agent then generated an SSH deploy key for this repo only. I first added it to the old repo and
+    without "write access", and the agent read GitHub's error messages to tell which;
+  - pushed successfully on Dec 22.
 - AST adaptation detail the agent handled: cropping AST's positional embeddings from 10.24 s to 5.12 s, then checking the
   cropped model still predicted "Dog/Bark" on a dog clip with the original AudioSet head.
 - Things to review yourself (so you understand the code): `train_cnn.py` augment_batch (mixup with soft targets),
