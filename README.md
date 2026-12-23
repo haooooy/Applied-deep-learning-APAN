@@ -1,6 +1,6 @@
 # What's that sound? Environmental sound classification on ESC-50
 
-APAN 5910 Deep Learning, final project (Fall 2026).
+APAN 5910 Deep Learning, final project (Fall 2026). **Report: [report.pdf](report.pdf)** ([source](REPORT.md)).
 
 **Question.** How far can a model trained *from scratch* on 1,600 labelled clips get at recognising
 50 everyday sounds, and how much does *pretraining* help? Does it matter what the pretraining
